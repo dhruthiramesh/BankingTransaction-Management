@@ -1,3 +1,4 @@
+
 package banking;
 
 public class TransactionValidator {
@@ -9,16 +10,17 @@ public class TransactionValidator {
 
     // Validate account number
     public static boolean isValidAccountNumber(String accountNumber) {
+
         return accountNumber != null
                 && !accountNumber.trim().isEmpty();
     }
 
-    // Check whether source and destination are different
+    // Check whether source and destination accounts are different
     public static boolean areDifferentAccounts(
             String fromAccount, String toAccount) {
 
         return isValidAccountNumber(fromAccount)
                 && isValidAccountNumber(toAccount)
-                && !fromAccount.equals(toAccount);
+                && !fromAccount.trim().equals(toAccount.trim());
     }
 }

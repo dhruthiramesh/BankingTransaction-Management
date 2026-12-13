@@ -1,3 +1,4 @@
+
 package model;
 
 public class SavingsAccount extends Account {
@@ -19,17 +20,14 @@ public class SavingsAccount extends Account {
     public boolean withdraw(double amount) {
 
         if (!Double.isFinite(amount) || amount <= 0) {
-            System.out.println("Invalid withdrawal amount.");
             return false;
         }
 
         if (balance - amount >= MINIMUM_BALANCE) {
             balance -= amount;
-            System.out.println("Withdrawal successful!");
             return true;
         }
 
-        System.out.println("Withdrawal failed! Minimum balance of Rs. 1000 must be maintained.");
         return false;
     }
 
