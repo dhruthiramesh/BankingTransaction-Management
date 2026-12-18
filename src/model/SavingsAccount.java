@@ -19,12 +19,14 @@ public class SavingsAccount extends Account {
     @Override
     public boolean withdraw(double amount) {
 
-        if (!Double.isFinite(amount) || amount <= 0) {
+        if (!isValidAmount(amount)) {
             return false;
         }
 
-        if (balance - amount >= MINIMUM_BALANCE) {
-            balance -= amount;
+        double newBalance = roundToPaise(balance - amount);
+
+        if (newBalance >= MINIMUM_BALANCE) {
+            balance = newBalance;
             return true;
         }
 
