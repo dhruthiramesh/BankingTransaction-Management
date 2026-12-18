@@ -2,6 +2,7 @@
 package banking;
 
 import model.Account;
+import model.SavingsAccount;
 import model.Transaction;
 import service.AccountService;
 
@@ -29,19 +30,18 @@ public class BankingService {
         try {
             account.deposit(amount);
 
-            transactionHistory.addTransaction(
-                new Transaction("DEPOSIT", "-", accountNumber,
-                                amount, "SUCCESS")
-            );
-
-            System.out.println("Deposit successful!");
-            System.out.println("Balance: " + account.getBalance());
-            return true;
-
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
             return false;
         }
+
+        Transaction transaction = new Transaction("DEPOSIT", "-",
+                account.getAccountNumber(), amount, "SUCCESS");
+        transactionHistory.addTransaction(transaction);
+
+        System.out.println("Deposit successful! (" + transaction.getTransactionId() + ")");
+        System.out.printf("New Balance: Rs. %.2f%n", account.getBalance());
+        return true;
     }
 
     // Withdraw money
@@ -54,26 +54,31 @@ public class BankingService {
             return false;
         }
 
+        // Invalid amounts are rejected without being recorded (same as deposit)
+        if (!TransactionValidator.isValidAmount(amount)) {
+            System.out.println("Invalid withdrawal amount.");
+            return false;
+        }
+
+        // Polymorphism: SavingsAccount or CurrentAccount rules are applied here
         boolean success = account.withdraw(amount);
 
+        Transaction transaction = new Transaction("WITHDRAWAL",
+                account.getAccountNumber(), "-", amount,
+                success ? "SUCCESS" : "FAILED");
+        transactionHistory.addTransaction(transaction);
+
         if (success) {
-
-            transactionHistory.addTransaction(
-                new Transaction("WITHDRAWAL", accountNumber, "-",
-                                amount, "SUCCESS")
-            );
-
-            System.out.println("Withdrawal successful!");
-            System.out.println("Balance: " + account.getBalance());
+            System.out.println("Withdrawal successful! (" + transaction.getTransactionId() + ")");
+            System.out.printf("New Balance: Rs. %.2f%n", account.getBalance());
             return true;
         }
 
-        System.out.println("Withdrawal failed!");
-
-        transactionHistory.addTransaction(
-            new Transaction("WITHDRAWAL", accountNumber, "-",
-                            amount, "FAILED")
-        );
+        if (account instanceof SavingsAccount) {
+            System.out.println("Withdrawal failed! Savings account must keep a minimum balance of Rs. 1000.");
+        } else {
+            System.out.println("Withdrawal failed! Overdraft limit of Rs. 5000 exceeded.");
+        }
 
         return false;
     }
