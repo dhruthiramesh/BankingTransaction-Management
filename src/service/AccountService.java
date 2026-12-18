@@ -15,20 +15,22 @@ public class AccountService {
 
     private int accountCounter = 1001;
 
-    // Generate unique account number
-    private String generateAccountNumber() {
-        return "ACC" + accountCounter++;
+    // Next account number. It is only used up once the account is created
+    // successfully, so a rejected account does not skip a number.
+    private String nextAccountNumber() {
+        return "ACC" + accountCounter;
     }
 
     // Create savings account
     public Account createSavingsAccount(String holderName, double initialBalance) {
 
-        String accountNumber = generateAccountNumber();
+        String accountNumber = nextAccountNumber();
 
         Account account = new SavingsAccount(
             accountNumber, holderName, initialBalance
         );
 
+        accountCounter++;
         accounts.put(accountNumber, account);
 
         System.out.println("\nSavings account created successfully!");
@@ -40,12 +42,13 @@ public class AccountService {
     // Create current account
     public Account createCurrentAccount(String holderName, double initialBalance) {
 
-        String accountNumber = generateAccountNumber();
+        String accountNumber = nextAccountNumber();
 
         Account account = new CurrentAccount(
             accountNumber, holderName, initialBalance
         );
 
+        accountCounter++;
         accounts.put(accountNumber, account);
 
         System.out.println("\nCurrent account created successfully!");
@@ -54,14 +57,14 @@ public class AccountService {
         return account;
     }
 
-    // Find account using account number
+    // Find account using account number (not case-sensitive)
     public Account findAccount(String accountNumber) {
 
         if (accountNumber == null) {
             return null;
         }
 
-        return accounts.get(accountNumber.trim());
+        return accounts.get(accountNumber.trim().toUpperCase());
     }
 
     // Return all accounts

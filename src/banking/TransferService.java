@@ -42,13 +42,16 @@ public class TransferService {
             return false;
         }
 
+        // Use the stored account numbers so history is consistent
+        String from = sender.getAccountNumber();
+        String to = receiver.getAccountNumber();
+
         // Withdraw from sender
         if (!sender.withdraw(amount)) {
             System.out.println("Transfer failed! Insufficient balance.");
 
             transactionHistory.addTransaction(
-                new Transaction("TRANSFER", fromAccount,
-                                toAccount, amount, "FAILED")
+                new Transaction("TRANSFER", from, to, amount, "FAILED")
             );
 
             return false;
@@ -64,8 +67,7 @@ public class TransferService {
             sender.deposit(amount);
 
             transactionHistory.addTransaction(
-                new Transaction("TRANSFER", fromAccount,
-                                toAccount, amount, "FAILED")
+                new Transaction("TRANSFER", from, to, amount, "FAILED")
             );
 
             System.out.println("Transfer failed: " + e.getMessage());
@@ -73,17 +75,16 @@ public class TransferService {
         }
 
         // Record successful transfer
-        transactionHistory.addTransaction(
-            new Transaction("TRANSFER", fromAccount,
-                            toAccount, amount, "SUCCESS")
-        );
+        Transaction transaction =
+                new Transaction("TRANSFER", from, to, amount, "SUCCESS");
+        transactionHistory.addTransaction(transaction);
 
-        System.out.println("\nTransfer successful!");
-        System.out.println("From Account: " + fromAccount);
-        System.out.println("To Account: " + toAccount);
-        System.out.println("Amount Transferred: Rs. " + amount);
-        System.out.println("Sender Balance: Rs. " + sender.getBalance());
-        System.out.println("Receiver Balance: Rs. " + receiver.getBalance());
+        System.out.println("\nTransfer successful! (" + transaction.getTransactionId() + ")");
+        System.out.println("From Account: " + from);
+        System.out.println("To Account: " + to);
+        System.out.printf("Amount Transferred: Rs. %.2f%n", amount);
+        System.out.printf("Sender Balance: Rs. %.2f%n", sender.getBalance());
+        System.out.printf("Receiver Balance: Rs. %.2f%n", receiver.getBalance());
 
         return true;
     }

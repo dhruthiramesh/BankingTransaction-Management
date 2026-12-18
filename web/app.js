@@ -5,9 +5,14 @@
 
   const $ = (sel) => document.querySelector(sel);
   const money = (n) => "Rs. " + n.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmtDate = (iso) => new Date(iso).toLocaleString("en-IN", {
-    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-  });
+  // Same format as the Java version: dd-MM-yyyy HH:mm:ss
+  const fmtDate = (iso) => {
+    const d = new Date(iso);
+    if (isNaN(d)) return "-";
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getDate())}-${p(d.getMonth() + 1)}-${d.getFullYear()} ` +
+      `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  };
 
   function load() {
     try {

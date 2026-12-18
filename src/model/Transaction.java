@@ -79,7 +79,7 @@ public class Transaction {
         }
 
         String acc = accountNumber.trim();
-        return acc.equals(fromAccount) || acc.equals(toAccount);
+        return acc.equalsIgnoreCase(fromAccount) || acc.equalsIgnoreCase(toAccount);
     }
 
     public void displayTransaction() {

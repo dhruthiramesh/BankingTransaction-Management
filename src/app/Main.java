@@ -190,11 +190,20 @@ public class Main {
         sc.close();
     }
 
+    // Read one line; exit cleanly if the input ends (e.g. Ctrl+D / Ctrl+Z)
+    private static String nextLine() {
+        if (!sc.hasNextLine()) {
+            System.out.println("\nInput closed. Exiting the application.");
+            System.exit(0);
+        }
+        return sc.nextLine().trim();
+    }
+
     private static int readInt(String message) {
         while (true) {
             try {
                 System.out.print(message);
-                return Integer.parseInt(sc.nextLine().trim());
+                return Integer.parseInt(nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number.");
             }
@@ -205,7 +214,7 @@ public class Main {
         while (true) {
             try {
                 System.out.print(message);
-                return Double.parseDouble(sc.nextLine().trim());
+                return Double.parseDouble(nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid amount.");
             }
@@ -214,6 +223,6 @@ public class Main {
 
     private static String readText(String message) {
         System.out.print(message);
-        return sc.nextLine().trim();
+        return nextLine();
     }
 }

@@ -47,5 +47,37 @@ check("Save and restore", restored.accounts.findAccount(S).getBalance() === 2500
   && restored.accounts.findAccount(S).withdraw(2000) === false
   && restored.accounts.createCurrentAccount("New", 1).getAccountNumber() === "ACC1004");
 
+// ---------- Edge cases (fresh bank), same as the Java tests ----------
+const b2 = new Bank();
+throws(() => b2.accounts.createSavingsAccount("Low", 500));
+const a2 = b2.accounts.createSavingsAccount("Asha", 1000.70);
+const c2 = b2.accounts.createCurrentAccount("Ravi", 0);
+check("Rejected account does not skip a number",
+  a2.getAccountNumber() === "ACC1001" && c2.getAccountNumber() === "ACC1002");
+check("Account numbers are not case-sensitive", b2.accounts.findAccount(" acc1001 ") === a2);
+check("Lowercase self-transfer rejected",
+  !b2.transfers.transfer("ACC1001", "acc1001", 10).ok && a2.getBalance() === 1000.70);
+check("Negative withdrawal rejected and not recorded",
+  !b2.banking.withdraw("ACC1001", -50).ok && b2.history.getTransactionCount() === 0);
+check("More than 2 decimal places rejected",
+  !b2.banking.deposit("ACC1002", 0.001).ok && !b2.banking.withdraw("ACC1002", 0.005).ok
+  && !b2.transfers.transfer("ACC1001", "ACC1002", 1.234).ok
+  && throws(() => b2.accounts.createCurrentAccount("X", 10.555))
+  && b2.history.getTransactionCount() === 0);
+check("Savings can withdraw down to exactly Rs. 1000",
+  b2.banking.withdraw("acc1001", 0.70).ok && a2.getBalance() === 1000);
+b2.banking.deposit("ACC1002", 0.1);
+b2.banking.deposit("ACC1002", 0.2);
+check("Balances are rounded to paise", c2.getBalance() === 0.3);
+check("History stores the real account number",
+  b2.history.getTransactionsForAccount("ACC1001")[0].getFromAccount() === "ACC1001");
+check("Current overdraft limit is exact",
+  b2.banking.withdraw("ACC1002", 5000.30).ok && c2.getBalance() === -5000
+  && !b2.banking.withdraw("ACC1002", 0.01).ok);
+check("No negative zero balance", (() => {
+  const b3 = new Bank(); const x = b3.accounts.createCurrentAccount("Z", 0.5);
+  b3.banking.withdraw(x.getAccountNumber(), 0.5); return Object.is(x.getBalance(), 0);
+})());
+
 console.log(`\nTests passed: ${passed}, failed: ${failed}`);
 process.exit(failed ? 1 : 0);

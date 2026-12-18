@@ -15,7 +15,7 @@ class Account {
     if (!holderName || !String(holderName).trim()) {
       throw new Error("Account holder name cannot be empty.");
     }
-    if (!Number.isFinite(balance) || balance < 0) {
+    if (!Number.isFinite(balance) || balance < 0 || !Account.hasAtMostTwoDecimals(balance)) {
       throw new Error("Invalid initial balance.");
     }
     this._accountNumber = accountNumber;
@@ -23,14 +23,29 @@ class Account {
     this._balance = balance;
   }
 
+  // Money is handled in rupees and paise: at most 2 decimal places
+  static hasAtMostTwoDecimals(value) {
+    return Number.isFinite(value) && Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+  }
+
+  // Round to paise so repeated operations do not build up floating-point errors
+  static roundToPaise(value) {
+    return Math.round(value * 100) / 100 + 0; // "+ 0" turns -0 into 0
+  }
+
+  // A valid amount for a deposit or withdrawal: positive, finite, at most 2 decimals
+  static isValidAmount(amount) {
+    return Number.isFinite(amount) && amount > 0 && Account.hasAtMostTwoDecimals(amount);
+  }
+
   deposit(amount) {
-    if (!Number.isFinite(amount) || amount <= 0) {
+    if (!Account.isValidAmount(amount)) {
       throw new Error("Invalid deposit amount.");
     }
     if (!Number.isFinite(this._balance + amount)) {
       throw new Error("Balance limit exceeded.");
     }
-    this._balance += amount;
+    this._balance = Account.roundToPaise(this._balance + amount);
   }
 
   // Overridden by each account type (polymorphism)
@@ -64,9 +79,10 @@ class SavingsAccount extends Account {
   }
 
   withdraw(amount) {
-    if (!Number.isFinite(amount) || amount <= 0) return false;
-    if (this._balance - amount >= SavingsAccount.MINIMUM_BALANCE) {
-      this._balance -= amount;
+    if (!Account.isValidAmount(amount)) return false;
+    const newBalance = Account.roundToPaise(this._balance - amount);
+    if (newBalance >= SavingsAccount.MINIMUM_BALANCE) {
+      this._balance = newBalance;
       return true;
     }
     return false;
@@ -80,9 +96,10 @@ class CurrentAccount extends Account {
   static OVERDRAFT_LIMIT = 5000;
 
   withdraw(amount) {
-    if (!Number.isFinite(amount) || amount <= 0) return false;
-    if (this._balance - amount >= -CurrentAccount.OVERDRAFT_LIMIT) {
-      this._balance -= amount;
+    if (!Account.isValidAmount(amount)) return false;
+    const newBalance = Account.roundToPaise(this._balance - amount);
+    if (newBalance >= -CurrentAccount.OVERDRAFT_LIMIT) {
+      this._balance = newBalance;
       return true;
     }
     return false;
@@ -204,7 +221,7 @@ class AccountService {
 
 // ---------- banking.TransactionValidator ----------
 const TransactionValidator = {
-  isValidAmount(amount) { return Number.isFinite(amount) && amount > 0; },
+  isValidAmount(amount) { return Account.isValidAmount(amount); },
   isValidAccountNumber(acc) { return acc != null && String(acc).trim() !== ""; },
   areDifferentAccounts(from, to) {
     return this.isValidAccountNumber(from) && this.isValidAccountNumber(to)

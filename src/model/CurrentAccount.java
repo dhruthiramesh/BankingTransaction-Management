@@ -12,12 +12,14 @@ public class CurrentAccount extends Account {
     @Override
     public boolean withdraw(double amount) {
 
-        if (!Double.isFinite(amount) || amount <= 0) {
+        if (!isValidAmount(amount)) {
             return false;
         }
 
-        if (balance - amount >= -OVERDRAFT_LIMIT) {
-            balance -= amount;
+        double newBalance = roundToPaise(balance - amount);
+
+        if (newBalance >= -OVERDRAFT_LIMIT) {
+            balance = newBalance;
             return true;
         }
 

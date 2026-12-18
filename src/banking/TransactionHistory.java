@@ -85,18 +85,21 @@ public class TransactionHistory {
     // Display the transactions of one account (mini statement)
     public void displayAccountTransactions(String accountNumber) {
 
-        List<Transaction> accountTransactions =
-                getTransactionsForAccount(accountNumber);
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            System.out.println("\nInvalid account number.");
+            return;
+        }
+
+        String acc = accountNumber.trim().toUpperCase();
+        List<Transaction> accountTransactions = getTransactionsForAccount(acc);
 
         if (accountTransactions.isEmpty()) {
-            System.out.println("\nNo transactions found for account "
-                    + accountNumber + ".");
+            System.out.println("\nNo transactions found for account " + acc + ".");
             return;
         }
 
         double credited = 0;
         double debited = 0;
-        String acc = accountNumber.trim();
 
         System.out.println("\n===== TRANSACTIONS FOR " + acc + " =====");
 

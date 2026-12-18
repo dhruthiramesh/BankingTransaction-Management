@@ -4,14 +4,17 @@ A menu-driven Java console application that supports **Savings** and **Current**
 deposits, withdrawals, fund transfers and a complete transaction history, built to demonstrate
 Object-Oriented Programming concepts (2nd-year OOPS with Java project).
 
+**Live web version:** https://banking-transaction-management-two.vercel.app
+
 ## Features
 
-- Create Savings and Current accounts (auto-generated account numbers `ACC1001`, `ACC1002`, …)
+- Create Savings and Current accounts (auto-generated account numbers `ACC1001`, `ACC1002`, …;
+  account numbers are not case-sensitive)
 - Deposit and withdraw money with account-specific rules
   - Savings: minimum opening and maintained balance of Rs. 1000
   - Current: overdraft up to Rs. 5000
 - Transfer funds between accounts (atomic: both debit and credit happen, or neither)
-- Validation of account numbers and amounts (no negative, zero or invalid amounts)
+- Validation of account numbers and amounts (no negative or zero amounts, at most 2 decimal places)
 - Full transaction history with ID, type, source, destination, amount, date/time and status
 - Account-wise transaction history (mini statement with total credited/debited)
 - Search a transaction by its ID
@@ -49,6 +52,11 @@ test/
 └── BankingSystemTest.java      (Member 3 – end-to-end tests)
 docs/
 └── ProjectDocumentation.md
+web/                            (browser version, deployed on Vercel)
+├── index.html, style.css, app.js
+├── bank.js                     (same classes and rules as the Java code)
+└── bank.test.js
+vercel.json
 ```
 
 ## How to run
@@ -85,7 +93,8 @@ java -cp out BankingSystemTest
 
 ## Web version
 
-The `web/` folder has a browser version of the same application, deployed on Vercel.
+The `web/` folder has a browser version of the same application, deployed on Vercel at
+https://banking-transaction-management-two.vercel.app.
 `web/bank.js` mirrors the Java classes one to one (`Account`, `SavingsAccount`, `CurrentAccount`,
 `AccountService`, `BankingService`, `TransferService`, `TransactionValidator`, `Transaction`,
 `TransactionHistory`) with the same rules; `web/app.js` is the user interface. Data is saved in the

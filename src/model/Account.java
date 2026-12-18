@@ -17,7 +17,7 @@ public abstract class Account {
             throw new IllegalArgumentException("Account holder name cannot be empty.");
         }
 
-        if (!Double.isFinite(balance) || balance < 0) {
+        if (!Double.isFinite(balance) || balance < 0 || !hasAtMostTwoDecimals(balance)) {
             throw new IllegalArgumentException("Invalid initial balance.");
         }
 
@@ -26,10 +26,26 @@ public abstract class Account {
         this.balance = balance;
     }
 
+    // Money is handled in rupees and paise: at most 2 decimal places
+    public static boolean hasAtMostTwoDecimals(double value) {
+        return Double.isFinite(value)
+                && Math.abs(value * 100 - Math.round(value * 100)) < 1e-6;
+    }
+
+    // Round to paise so repeated operations do not build up floating-point errors
+    protected static double roundToPaise(double value) {
+        return Math.round(value * 100) / 100.0;
+    }
+
+    // A valid amount for a deposit or withdrawal: positive, finite, at most 2 decimals
+    protected static boolean isValidAmount(double amount) {
+        return Double.isFinite(amount) && amount > 0 && hasAtMostTwoDecimals(amount);
+    }
+
     // Deposit money
     public void deposit(double amount) {
 
-        if (!Double.isFinite(amount) || amount <= 0) {
+        if (!isValidAmount(amount)) {
             throw new IllegalArgumentException("Invalid deposit amount.");
         }
 
@@ -37,7 +53,7 @@ public abstract class Account {
             throw new IllegalArgumentException("Balance limit exceeded.");
         }
 
-        balance += amount;
+        balance = roundToPaise(balance + amount);
     }
 
     // Withdraw money - implemented by subclasses

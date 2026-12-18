@@ -91,6 +91,40 @@ public class BankingSystemTest {
                 .filter(t -> !t.isSuccessful()).count();
         check("Failed transactions recorded with FAILED status", failedCount == 3);
 
+        // ---------- Edge cases (fresh bank) ----------
+        AccountService accounts2 = new AccountService();
+        TransactionHistory history2 = new TransactionHistory();
+        BankingService banking2 = new BankingService(accounts2, history2);
+        TransferService transfer2 = new TransferService(accounts2, history2);
+
+        throwsIllegalArgument(() -> accounts2.createSavingsAccount("Low", 500));
+        Account a = accounts2.createSavingsAccount("Asha", 1000.70);
+        Account b = accounts2.createCurrentAccount("Ravi", 0);
+        check("Rejected account does not skip a number",
+                a.getAccountNumber().equals("ACC1001") && b.getAccountNumber().equals("ACC1002"));
+        check("Account numbers are not case-sensitive",
+                accounts2.findAccount(" acc1001 ") == a);
+        check("Lowercase self-transfer rejected",
+                !transfer2.transfer("ACC1001", "acc1001", 10) && a.getBalance() == 1000.70);
+        check("Negative withdrawal rejected and not recorded",
+                !banking2.withdraw("ACC1001", -50) && history2.getTransactionCount() == 0);
+        check("More than 2 decimal places rejected",
+                !banking2.deposit("ACC1002", 0.001)
+                        && !banking2.withdraw("ACC1002", 0.005)
+                        && !transfer2.transfer("ACC1001", "ACC1002", 1.234)
+                        && throwsIllegalArgument(() -> accounts2.createCurrentAccount("X", 10.555))
+                        && history2.getTransactionCount() == 0);
+        check("Savings can withdraw down to exactly Rs. 1000",
+                banking2.withdraw("acc1001", 0.70) && a.getBalance() == 1000.0);
+        banking2.deposit("ACC1002", 0.1);
+        banking2.deposit("ACC1002", 0.2);
+        check("Balances are rounded to paise", b.getBalance() == 0.3);
+        check("History stores the real account number",
+                history2.getTransactionsForAccount("ACC1001").get(0).getFromAccount().equals("ACC1001"));
+        check("Current overdraft limit is exact",
+                banking2.withdraw("ACC1002", 5000.30) && b.getBalance() == -5000.0
+                        && !banking2.withdraw("ACC1002", 0.01));
+
         System.out.println("\n========================================");
         System.out.println("Tests passed: " + passed + ", failed: " + failed);
         System.out.println("========================================");
