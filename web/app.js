@@ -38,11 +38,22 @@
     return node;
   }
 
+  // Icon from the SVG sprite in index.html
+  function icon(name) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS(NS, "use");
+    use.setAttribute("href", "#i-" + name);
+    svg.append(use);
+    return svg;
+  }
+
   function showResult(ok, message) {
     const box = $("#result");
     box.hidden = false;
     box.className = "result " + (ok ? "ok" : "bad");
-    box.textContent = message;
+    box.replaceChildren(icon(ok ? "check" : "x"), el("span", {}, message));
   }
 
   // ---------- Tabs ----------
@@ -154,7 +165,7 @@
   }
   $("#panel-transfer").elements.from.addEventListener("change", pickDifferentReceiver);
 
-  $("#historyFilter").addEventListener("change", renderHistory);
+  $("#historyFilter").addEventListener("change", () => { renderAccounts(); renderHistory(); });
   $("#historySearch").addEventListener("input", renderHistory);
 
   // ---------- Rendering ----------
@@ -170,6 +181,7 @@
     $("#statAccounts").textContent = accounts.length;
     $("#statBalance").textContent = money(accounts.reduce((s, a) => s + a.getBalance(), 0));
     $("#statTxns").textContent = txns.length;
+    $("#statSuccess").textContent = txns.filter((t) => t.isSuccessful()).length;
     $("#statFailed").textContent = txns.filter((t) => !t.isSuccessful()).length;
 
     // Account selects
@@ -190,31 +202,65 @@
         `${a.getAccountNumber()} - ${a.getHolderName()}`)));
     filter.value = accounts.some((a) => a.getAccountNumber() === prevFilter) ? prevFilter : "";
 
-    // Account list
+    renderAccounts();
+    renderHistory();
+  }
+
+  // Account list, drawn as bank cards. Clicking a card filters the history to it.
+  function renderAccounts() {
+    const accounts = bank.accounts.getAllAccounts();
+    const selected = $("#historyFilter").value;
     const list = $("#accountList");
+
     if (!accounts.length) {
-      list.replaceChildren(el("p", { class: "empty" },
-        "No accounts yet. Open one, or click “Load sample data”."));
-    } else {
-      list.replaceChildren(...accounts.map((a) => {
-        const isSavings = a instanceof SavingsAccount;
-        const bal = a.getBalance();
-        return el("div", { class: "acct" },
-          el("div", { class: "name" }, a.getHolderName(),
-            el("span", { class: "badge" + (isSavings ? "" : " cur") }, isSavings ? "Savings" : "Current")),
-          el("div", { class: "bal" + (bal < 0 ? " neg" : "") }, money(bal)),
-          el("div", { class: "meta" }, a.getAccountNumber() + " · " +
-            (isSavings ? "Min. balance Rs. 1,000" : "Overdraft up to Rs. 5,000")),
-          el("button", { type: "button", onclick: () => {
-            $("#historyFilter").value = a.getAccountNumber();
-            $("#historySearch").value = "";
-            renderHistory();
-            $("#histTitle").scrollIntoView({ behavior: "smooth" });
-          } }, "View transactions"));
-      }));
+      list.replaceChildren(el("div", { class: "empty-state" },
+        icon("wallet"),
+        el("b", {}, "No accounts yet"),
+        el("p", {}, "Open an account, or click “Load sample data” to explore.")));
+      return;
     }
 
-    renderHistory();
+    list.replaceChildren(...accounts.map((a) => {
+      const isSavings = a instanceof SavingsAccount;
+      const num = a.getAccountNumber();
+      const bal = a.getBalance();
+      const balanceLabel = el("small", {}, "Available balance");
+      if (bal < 0) balanceLabel.append(el("span", { class: "acct-neg" }, "Overdraft"));
+
+      return el("button", {
+        type: "button",
+        class: "acct " + (isSavings ? "savings" : "current") + (selected === num ? " selected" : ""),
+        "aria-pressed": String(selected === num),
+        "aria-label": `${a.getAccountType()} ${num}, ${a.getHolderName()}, balance ${money(bal)}. Show transactions.`,
+        onclick: () => {
+          const filter = $("#historyFilter");
+          filter.value = filter.value === num ? "" : num;
+          $("#historySearch").value = "";
+          renderAccounts();
+          renderHistory();
+          if (filter.value) $("#histTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+      },
+        el("span", { class: "acct-type" }, a.getAccountType()),
+        el("span", { class: "acct-chip" }, icon("chip")),
+        el("span", { class: "acct-balance" }, balanceLabel, money(bal)),
+        el("span", { class: "acct-name" }, a.getHolderName()),
+        el("span", { class: "acct-number" }, num),
+        el("span", { class: "acct-rule" },
+          isSavings ? "Minimum balance Rs. 1,000" : "Overdraft limit Rs. 5,000"));
+    }));
+  }
+
+  const TYPE_LABEL = { DEPOSIT: "Deposit", WITHDRAWAL: "Withdrawal", TRANSFER: "Transfer" };
+  const TYPE_ICON = { DEPOSIT: "down", WITHDRAWAL: "up", TRANSFER: "swap" };
+
+  // Sign of a transaction's amount: from the selected account's point of view,
+  // or for the whole bank when no account is selected (transfers move money inside the bank)
+  function amountSign(t, acc) {
+    if (acc) return t.getToAccount() === acc ? "plus" : "minus";
+    if (t.getTransactionType() === "DEPOSIT") return "plus";
+    if (t.getTransactionType() === "WITHDRAWAL") return "minus";
+    return "";
   }
 
   function renderHistory() {
@@ -230,26 +276,34 @@
       const s = bank.history.getAccountSummary(acc);
       const account = bank.accounts.findAccount(acc);
       summary.hidden = false;
+      const tile = (label, value, cls) =>
+        el("div", {}, el("span", {}, label), el("b", cls ? { class: cls } : {}, value));
       summary.replaceChildren(
-        el("span", {}, "Account ", el("b", {}, acc)),
-        el("span", {}, "Transactions ", el("b", {}, String(bank.history.getTransactionsForAccount(acc).length))),
-        el("span", {}, "Total credited ", el("b", {}, money(s.credited))),
-        el("span", {}, "Total debited ", el("b", {}, money(s.debited))),
-        el("span", {}, "Balance ", el("b", {}, money(account.getBalance()))));
+        tile("Account", acc + " · " + account.getHolderName()),
+        tile("Transactions", String(bank.history.getTransactionsForAccount(acc).length)),
+        tile("Total credited", "+ " + money(s.credited), "plus"),
+        tile("Total debited", "− " + money(s.debited), "minus"),
+        tile("Balance", money(account.getBalance())));
     } else {
       summary.hidden = true;
     }
 
     const exact = query ? bank.history.findTransaction(query) : null;
-    $("#historyBody").replaceChildren(...rows.map((t) =>
-      el("tr", { class: exact === t ? "highlight" : "" },
-        el("td", {}, t.getTransactionId()),
-        el("td", {}, t.getTransactionType()),
-        el("td", {}, t.getFromAccount()),
-        el("td", {}, t.getToAccount()),
-        el("td", { class: "num" }, money(t.getAmount())),
+    $("#historyBody").replaceChildren(...rows.map((t) => {
+      const type = t.getTransactionType();
+      const sign = amountSign(t, acc);
+      const prefix = sign === "plus" ? "+ " : sign === "minus" ? "− " : "";
+      const amountClass = "num " + (t.isSuccessful() ? sign : "failed");
+      return el("tr", { class: exact === t ? "highlight" : "" },
+        el("td", {}, el("div", { class: "txn" },
+          el("span", { class: "txn-icon " + type }, icon(TYPE_ICON[type] || "list")),
+          el("div", {}, el("b", {}, TYPE_LABEL[type] || type), el("small", {}, t.getTransactionId())))),
+        el("td", { class: "mono" }, t.getFromAccount()),
+        el("td", { class: "mono" }, t.getToAccount()),
+        el("td", { class: amountClass }, prefix + money(t.getAmount())),
         el("td", {}, fmtDate(t.getDateTime())),
-        el("td", {}, el("span", { class: "status " + t.getStatus() }, t.getStatus())))));
+        el("td", {}, el("span", { class: "status " + t.getStatus() }, t.getStatus())));
+    }));
 
     const empty = $("#historyEmpty");
     empty.hidden = rows.length > 0;
