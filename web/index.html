@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banking and Transaction Management System</title>
+  <meta name="description" content="Savings and current accounts, deposits, withdrawals, fund transfers and transaction history - Java OOPS project, web version.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f4e79'/><path d='M7 13l9-5 9 5M9 14v8m5-8v8m4-8v8m5-8v8M7 24h18' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M7 13l9-5 9 5M9 14v8m5-8v8m4-8v8m5-8v8M7 24h18"/></svg>
+        <div>
+          <h1>Banking &amp; Transaction Management</h1>
+          <p>OOPS with Java project &middot; web version</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost" id="loadDemo" type="button">Load sample data</button>
+        <button class="ghost danger" id="resetAll" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" aria-label="Summary">
+      <div class="stat"><span>Accounts</span><strong id="statAccounts">0</strong></div>
+      <div class="stat"><span>Total balance</span><strong id="statBalance">Rs. 0.00</strong></div>
+      <div class="stat"><span>Transactions</span><strong id="statTxns">0</strong></div>
+      <div class="stat"><span>Failed</span><strong id="statFailed">0</strong></div>
+    </section>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="opsTitle">
+        <h2 id="opsTitle">Operations</h2>
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="open" aria-selected="true">Open account</button>
+          <button role="tab" class="tab" data-tab="deposit" aria-selected="false">Deposit</button>
+          <button role="tab" class="tab" data-tab="withdraw" aria-selected="false">Withdraw</button>
+          <button role="tab" class="tab" data-tab="transfer" aria-selected="false">Transfer</button>
+        </div>
+
+        <form class="panel active" id="panel-open" data-panel="open" novalidate>
+          <label>Account type
+            <div class="segmented">
+              <label><input type="radio" name="type" value="savings" checked> Savings</label>
+              <label><input type="radio" name="type" value="current"> Current</label>
+            </div>
+          </label>
+          <label>Account holder name
+            <input name="name" type="text" autocomplete="off" placeholder="e.g. Rahul Sharma" required>
+          </label>
+          <label>Initial balance (Rs.)
+            <input name="amount" type="number" min="0" step="0.01" placeholder="0.00" required>
+          </label>
+          <p class="hint" id="openHint">Savings: minimum balance Rs. 1000 at all times.</p>
+          <button type="submit" class="primary">Open account</button>
+        </form>
+
+        <form class="panel" id="panel-deposit" data-panel="deposit" novalidate>
+          <label>Account
+            <select name="account" class="account-select" required></select>
+          </label>
+          <label>Amount (Rs.)
+            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+          <button type="submit" class="primary">Deposit</button>
+        </form>
+
+        <form class="panel" id="panel-withdraw" data-panel="withdraw" novalidate>
+          <label>Account
+            <select name="account" class="account-select" required></select>
+          </label>
+          <label>Amount (Rs.)
+            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+          <p class="hint">Savings keeps Rs. 1000 minimum &middot; Current allows Rs. 5000 overdraft.</p>
+          <button type="submit" class="primary">Withdraw</button>
+        </form>
+
+        <form class="panel" id="panel-transfer" data-panel="transfer" novalidate>
+          <label>From account
+            <select name="from" class="account-select" required></select>
+          </label>
+          <label>To account
+            <select name="to" class="account-select" required></select>
+          </label>
+          <label>Amount (Rs.)
+            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          </label>
+          <button type="submit" class="primary">Transfer</button>
+        </form>
+
+        <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="card" aria-labelledby="accTitle">
+        <h2 id="accTitle">Accounts</h2>
+        <div id="accountList" class="account-list"></div>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="histTitle">
+      <div class="card-head">
+        <h2 id="histTitle">Transaction history</h2>
+        <div class="filters">
+          <select id="historyFilter" aria-label="Filter by account">
+            <option value="">All accounts</option>
+          </select>
+          <input id="historySearch" type="search" placeholder="Search ID, e.g. TXN1001" aria-label="Search transaction by ID">
+        </div>
+      </div>
+      <div id="accountSummary" class="summary" hidden></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Type</th><th>From</th><th>To</th><th class="num">Amount</th><th>Date &amp; time</th><th>Status</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <p id="historyEmpty" class="empty">No transactions recorded yet.</p>
+    </section>
+
+    <footer class="foot">
+      Data is stored only in this browser. Java console version and source code:
+      <a href="https://github.com/dhruthiramesh/BankingTransaction-Management" target="_blank" rel="noopener">GitHub repository</a>.
+    </footer>
+  </main>
+
+  <script src="bank.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
