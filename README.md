@@ -83,6 +83,20 @@ java -cp out BankingSystemTest
 0. Exit
 ```
 
+## Web version
+
+The `web/` folder has a browser version of the same application, deployed on Vercel.
+`web/bank.js` mirrors the Java classes one to one (`Account`, `SavingsAccount`, `CurrentAccount`,
+`AccountService`, `BankingService`, `TransferService`, `TransactionValidator`, `Transaction`,
+`TransactionHistory`) with the same rules; `web/app.js` is the user interface. Data is saved in the
+browser's local storage.
+
+```bash
+node web/bank.test.js        # logic tests (same scenarios as the Java tests)
+```
+
+To run it locally, open `web/index.html` in a browser. `vercel.json` publishes the `web/` folder.
+
 ## Team and branches
 
 | Member | Branch | Module |
