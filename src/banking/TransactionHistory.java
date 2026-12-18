@@ -2,13 +2,18 @@
 package banking;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import model.Transaction;
 
+/**
+ * Stores every transaction made in the application using an ArrayList,
+ * and provides overall and account-wise views of the history.
+ */
 public class TransactionHistory {
 
-    private List<Transaction> transactions;
+    private final List<Transaction> transactions;
 
     public TransactionHistory() {
         transactions = new ArrayList<>();
@@ -16,7 +21,47 @@ public class TransactionHistory {
 
     // Add a transaction to the history
     public void addTransaction(Transaction transaction) {
+
+        if (transaction == null) {
+            throw new IllegalArgumentException("Transaction cannot be null.");
+        }
+
         transactions.add(transaction);
+    }
+
+    // Read-only view of all transactions
+    public List<Transaction> getAllTransactions() {
+        return Collections.unmodifiableList(transactions);
+    }
+
+    // All transactions where the account is the source or destination
+    public List<Transaction> getTransactionsForAccount(String accountNumber) {
+
+        List<Transaction> result = new ArrayList<>();
+
+        for (Transaction transaction : transactions) {
+            if (transaction.involvesAccount(accountNumber)) {
+                result.add(transaction);
+            }
+        }
+
+        return result;
+    }
+
+    // Find a single transaction by its ID
+    public Transaction findTransaction(String transactionId) {
+
+        if (transactionId == null) {
+            return null;
+        }
+
+        for (Transaction transaction : transactions) {
+            if (transaction.getTransactionId().equalsIgnoreCase(transactionId.trim())) {
+                return transaction;
+            }
+        }
+
+        return null;
     }
 
     // Display all recorded transactions
@@ -34,6 +79,44 @@ public class TransactionHistory {
         }
 
         System.out.println("Total Transactions: " + transactions.size());
+        System.out.println("=========================================");
+    }
+
+    // Display the transactions of one account (mini statement)
+    public void displayAccountTransactions(String accountNumber) {
+
+        List<Transaction> accountTransactions =
+                getTransactionsForAccount(accountNumber);
+
+        if (accountTransactions.isEmpty()) {
+            System.out.println("\nNo transactions found for account "
+                    + accountNumber + ".");
+            return;
+        }
+
+        double credited = 0;
+        double debited = 0;
+        String acc = accountNumber.trim();
+
+        System.out.println("\n===== TRANSACTIONS FOR " + acc + " =====");
+
+        for (Transaction transaction : accountTransactions) {
+
+            transaction.displayTransaction();
+
+            if (transaction.isSuccessful()) {
+                if (acc.equals(transaction.getToAccount())) {
+                    credited += transaction.getAmount();
+                }
+                if (acc.equals(transaction.getFromAccount())) {
+                    debited += transaction.getAmount();
+                }
+            }
+        }
+
+        System.out.println("Total Transactions : " + accountTransactions.size());
+        System.out.printf("Total Credited     : Rs. %.2f%n", credited);
+        System.out.printf("Total Debited      : Rs. %.2f%n", debited);
         System.out.println("=========================================");
     }
 
