@@ -7,6 +7,7 @@ import banking.BankingService;
 import banking.TransferService;
 import banking.TransactionHistory;
 import model.Account;
+import model.Transaction;
 import service.AccountService;
 
 public class Main {
@@ -40,6 +41,8 @@ public class Main {
             System.out.println("6. View All Accounts");
             System.out.println("7. Transfer Money");
             System.out.println("8. View Transaction History");
+            System.out.println("9. View Account Transaction History");
+            System.out.println("10. Search Transaction by ID");
             System.out.println("0. Exit");
             System.out.println("========================================");
 
@@ -57,8 +60,6 @@ public class Main {
                         Account account =
                                 accountService.createSavingsAccount(name, balance);
 
-                        System.out.println("Savings Account created successfully!");
-                        System.out.println("Account Number: " + account.getAccountNumber());
                         account.displayAccountDetails();
 
                     } catch (IllegalArgumentException e) {
@@ -77,8 +78,6 @@ public class Main {
                         Account account =
                                 accountService.createCurrentAccount(name, balance);
 
-                        System.out.println("Current Account created successfully!");
-                        System.out.println("Account Number: " + account.getAccountNumber());
                         account.displayAccountDetails();
 
                     } catch (IllegalArgumentException e) {
@@ -146,6 +145,34 @@ public class Main {
                 case 8: {
                     System.out.println("\n--- Transaction History ---");
                     transactionHistory.displayAllTransactions();
+                    break;
+                }
+
+                case 9: {
+                    System.out.println("\n--- Account Transaction History ---");
+
+                    String accountNumber = readText("Enter account number: ");
+
+                    if (accountService.findAccount(accountNumber) == null) {
+                        System.out.println("Account not found!");
+                    } else {
+                        transactionHistory.displayAccountTransactions(accountNumber);
+                    }
+                    break;
+                }
+
+                case 10: {
+                    System.out.println("\n--- Search Transaction ---");
+
+                    String transactionId = readText("Enter transaction ID (e.g. TXN1001): ");
+                    Transaction transaction =
+                            transactionHistory.findTransaction(transactionId);
+
+                    if (transaction != null) {
+                        transaction.displayTransaction();
+                    } else {
+                        System.out.println("Transaction not found!");
+                    }
                     break;
                 }
 
