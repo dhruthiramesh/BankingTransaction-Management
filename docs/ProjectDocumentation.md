@@ -77,41 +77,65 @@ branch and integrated through `main`.
 | Withdrawal limit | Balance must stay ≥ Rs. 1000 | Balance may go down to −Rs. 5000 |
 | Deposit | Any positive amount | Any positive amount |
 
-- Amounts must be positive and finite.
+- Amounts must be positive, with at most 2 decimal places (rupees and paise); balances are
+  rounded to paise after every operation.
+- Account numbers are generated as `ACC1001`, `ACC1002`, … A rejected account (for example a
+  savings account opened with less than Rs. 1000) does not use up a number.
+- Account numbers are not case-sensitive: `acc1001` and `ACC1001` are the same account.
 - Transfers require two different, existing accounts.
-- Every deposit, withdrawal and transfer is recorded with status `SUCCESS` or `FAILED`.
+- Every valid deposit, withdrawal and transfer attempt is recorded with status `SUCCESS` or
+  `FAILED` (for example a withdrawal refused by the minimum-balance rule). Requests with an
+  invalid amount or an unknown account are rejected and not recorded.
 
-## 5. Sample run
+## 5. Sample run (summarised)
 
 ```
 1. Create Savings Account      -> Asha, 5000      -> ACC1001
 2. Create Current Account      -> Ravi, 3000      -> ACC1002
-3. Deposit Money               -> ACC1001, 500    -> Balance: 5500.0
-4. Withdraw Money              -> ACC1001, 9000   -> Withdrawal failed! (minimum balance)
-7. Transfer Money              -> ACC1001 -> ACC1002, 1000 -> Transfer successful!
+3. Deposit Money               -> ACC1001, 500    -> Deposit successful! (TXN1001)  New Balance: Rs. 5500.00
+4. Withdraw Money              -> ACC1001, 9000   -> Withdrawal failed! Savings account must keep a minimum balance of Rs. 1000.
+7. Transfer Money              -> ACC1001 -> ACC1002, 1000 -> Transfer successful! (TXN1003)
 9. Account Transaction History -> ACC1001
    ===== TRANSACTIONS FOR ACC1001 =====
    TXN1001 DEPOSIT     SUCCESS  Rs. 500.00
    TXN1002 WITHDRAWAL  FAILED   Rs. 9000.00
    TXN1003 TRANSFER    SUCCESS  Rs. 1000.00
-   Total Credited : Rs. 500.00
-   Total Debited  : Rs. 1000.00
+   Total Transactions : 3
+   Total Credited     : Rs. 500.00
+   Total Debited      : Rs. 1000.00
 ```
 
 ## 6. Testing
 
-`test/BankingSystemTest.java` checks 28 cases across all three modules: account creation rules,
-deposits, withdrawal limits for both account types, transfers (including rejected and rolled-back
-ones), and that the transaction history and account-wise history record every operation correctly.
+`test/BankingSystemTest.java` checks 37 cases across all three modules: account creation rules,
+deposits, withdrawal limits for both account types, transfers (including rejected ones), the
+transaction history and account-wise history, and edge cases such as lowercase account numbers,
+amounts with more than 2 decimal places and exact minimum-balance/overdraft limits.
 
 ```bash
 javac -d out src/model/*.java src/service/*.java src/banking/*.java src/app/*.java test/BankingSystemTest.java
 java -cp out BankingSystemTest
 ```
 
-## 7. Git workflow
+The web version has the same scenarios in `web/bank.test.js` (30 cases):
+
+```bash
+node web/bank.test.js
+```
+
+## 7. Web version
+
+The `web/` folder contains a browser version deployed on Vercel. `web/bank.js` contains the same
+classes and rules as the Java code (`Account`, `SavingsAccount`, `CurrentAccount`,
+`AccountService`, `BankingService`, `TransferService`, `TransactionValidator`, `Transaction`,
+`TransactionHistory`), and `web/app.js` is the user interface. It supports every menu option of
+the console application: opening accounts, deposit, withdrawal, transfer, viewing accounts, the
+full and account-wise transaction history, and searching by transaction ID. Data is stored in the
+browser's local storage.
+
+## 8. Git workflow
 
 1. Each member created a feature branch from `main`.
 2. Each member committed their own module with meaningful commit messages.
-3. Branches were pushed to GitHub and merged into `main` through pull requests.
+3. Branches were pushed to GitHub and merged into `main`.
 4. Member 3 integrated the modules in `Main.java` and tested the complete application.
