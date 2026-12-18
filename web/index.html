@@ -5,120 +5,175 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Banking and Transaction Management System</title>
   <meta name="description" content="Savings and current accounts, deposits, withdrawals, fund transfers and transaction history - Java OOPS project, web version.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231f4e79'/><path d='M7 13l9-5 9 5M9 14v8m5-8v8m4-8v8m5-8v8M7 24h18' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
+  <meta name="theme-color" content="#0b1d3a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%232563eb'/><stop offset='1' stop-color='%2314b8a6'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M7 13l9-5 9 5M9 14v8m5-8v8m4-8v8m5-8v8M7 24h18' stroke='white' stroke-width='2' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div class="brand">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M7 13l9-5 9 5M9 14v8m5-8v8m4-8v8m5-8v8M7 24h18"/></svg>
-        <div>
-          <h1>Banking &amp; Transaction Management</h1>
-          <p>OOPS with Java project &middot; web version</p>
+  <!-- Icon set -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8m4.67-8v8m4.66-8v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 010 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 016.5 5H18v3M4 7.5V17a2 2 0 002 2h14v-11H6.5A2.5 2.5 0 014 7.5z"/><circle cx="16.5" cy="13.5" r="1"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v13M6 11l6 6 6-6M5 20h14"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V7M6 13l6-6 6 6M5 4h14"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h5m8 0h5M3 14h5m8 0h5M8 5v14m8-14v14"/></symbol>
+  </svg>
+
+  <header class="hero">
+    <div class="wrap">
+      <nav class="topbar">
+        <div class="brand">
+          <span class="brand-mark"><svg><use href="#i-bank"/></svg></span>
+          <div>
+            <h1>Banking &amp; Transaction Management</h1>
+            <p>OOPS with Java project &middot; web version</p>
+          </div>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <button class="ghost" id="loadDemo" type="button">Load sample data</button>
-        <button class="ghost danger" id="resetAll" type="button">Reset</button>
+        <div class="topbar-actions">
+          <button class="btn-glass" id="loadDemo" type="button"><svg><use href="#i-spark"/></svg><span>Load sample data</span></button>
+          <button class="btn-glass" id="resetAll" type="button"><svg><use href="#i-reset"/></svg><span>Reset</span></button>
+        </div>
+      </nav>
+
+      <div class="hero-body">
+        <p class="eyebrow">Total balance across all accounts</p>
+        <p class="hero-balance" id="statBalance">Rs. 0.00</p>
+        <p class="hero-sub">Savings &amp; current accounts &middot; deposits, withdrawals &amp; transfers &middot; full transaction history</p>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap main">
     <section class="stats" aria-label="Summary">
-      <div class="stat"><span>Accounts</span><strong id="statAccounts">0</strong></div>
-      <div class="stat"><span>Total balance</span><strong id="statBalance">Rs. 0.00</strong></div>
-      <div class="stat"><span>Transactions</span><strong id="statTxns">0</strong></div>
-      <div class="stat"><span>Failed</span><strong id="statFailed">0</strong></div>
+      <div class="stat">
+        <span class="stat-icon blue"><svg><use href="#i-users"/></svg></span>
+        <div><span class="stat-label">Accounts</span><strong id="statAccounts">0</strong></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon teal"><svg><use href="#i-list"/></svg></span>
+        <div><span class="stat-label">Transactions</span><strong id="statTxns">0</strong></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon green"><svg><use href="#i-check"/></svg></span>
+        <div><span class="stat-label">Successful</span><strong id="statSuccess">0</strong></div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon red"><svg><use href="#i-alert"/></svg></span>
+        <div><span class="stat-label">Failed</span><strong id="statFailed">0</strong></div>
+      </div>
     </section>
 
     <div class="grid">
-      <section class="card" aria-labelledby="opsTitle">
-        <h2 id="opsTitle">Operations</h2>
-        <div class="tabs" role="tablist">
-          <button role="tab" class="tab active" data-tab="open" aria-selected="true">Open account</button>
-          <button role="tab" class="tab" data-tab="deposit" aria-selected="false">Deposit</button>
-          <button role="tab" class="tab" data-tab="withdraw" aria-selected="false">Withdraw</button>
-          <button role="tab" class="tab" data-tab="transfer" aria-selected="false">Transfer</button>
+      <section class="card ops" aria-labelledby="opsTitle">
+        <div class="card-title">
+          <h2 id="opsTitle">Quick actions</h2>
+          <p>Every action is validated and recorded</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Operations">
+          <button role="tab" class="tab active" data-tab="open" aria-selected="true" aria-controls="panel-open"><svg><use href="#i-plus"/></svg><span>Open</span></button>
+          <button role="tab" class="tab" data-tab="deposit" aria-selected="false" aria-controls="panel-deposit"><svg><use href="#i-down"/></svg><span>Deposit</span></button>
+          <button role="tab" class="tab" data-tab="withdraw" aria-selected="false" aria-controls="panel-withdraw"><svg><use href="#i-up"/></svg><span>Withdraw</span></button>
+          <button role="tab" class="tab" data-tab="transfer" aria-selected="false" aria-controls="panel-transfer"><svg><use href="#i-swap"/></svg><span>Transfer</span></button>
         </div>
 
-        <form class="panel active" id="panel-open" data-panel="open" novalidate>
+        <form class="panel active" id="panel-open" data-panel="open" role="tabpanel" novalidate>
           <fieldset class="field">
             <legend>Account type</legend>
             <div class="segmented">
-              <label><input type="radio" name="type" value="savings" checked> Savings</label>
-              <label><input type="radio" name="type" value="current"> Current</label>
+              <label><input type="radio" name="type" value="savings" checked><span><b>Savings</b><small>Min. balance Rs. 1,000</small></span></label>
+              <label><input type="radio" name="type" value="current"><span><b>Current</b><small>Overdraft up to Rs. 5,000</small></span></label>
             </div>
           </fieldset>
           <label>Account holder name
             <input name="name" type="text" autocomplete="off" placeholder="e.g. Rahul Sharma" maxlength="60" required>
           </label>
-          <label>Initial balance (Rs.)
-            <input name="amount" type="number" min="0" step="0.01" placeholder="0.00" required>
+          <label>Initial balance
+            <span class="money-input"><span>Rs.</span><input name="amount" type="number" min="0" step="0.01" placeholder="0.00" required></span>
           </label>
           <p class="hint" id="openHint">Savings: minimum balance Rs. 1000 at all times.</p>
-          <button type="submit" class="primary">Open account</button>
+          <button type="submit" class="btn-primary">Open account</button>
         </form>
 
-        <form class="panel" id="panel-deposit" data-panel="deposit" novalidate>
+        <form class="panel" id="panel-deposit" data-panel="deposit" role="tabpanel" novalidate>
           <label>Account
             <select name="account" class="account-select" required></select>
           </label>
-          <label>Amount (Rs.)
-            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          <label>Amount
+            <span class="money-input"><span>Rs.</span><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></span>
           </label>
-          <button type="submit" class="primary">Deposit</button>
+          <button type="submit" class="btn-primary">Deposit money</button>
         </form>
 
-        <form class="panel" id="panel-withdraw" data-panel="withdraw" novalidate>
+        <form class="panel" id="panel-withdraw" data-panel="withdraw" role="tabpanel" novalidate>
           <label>Account
             <select name="account" class="account-select" required></select>
           </label>
-          <label>Amount (Rs.)
-            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          <label>Amount
+            <span class="money-input"><span>Rs.</span><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></span>
           </label>
           <p class="hint">Savings keeps Rs. 1000 minimum &middot; Current allows Rs. 5000 overdraft.</p>
-          <button type="submit" class="primary">Withdraw</button>
+          <button type="submit" class="btn-primary">Withdraw money</button>
         </form>
 
-        <form class="panel" id="panel-transfer" data-panel="transfer" novalidate>
+        <form class="panel" id="panel-transfer" data-panel="transfer" role="tabpanel" novalidate>
           <label>From account
             <select name="from" class="account-select" required></select>
           </label>
           <label>To account
             <select name="to" class="account-select" required></select>
           </label>
-          <label>Amount (Rs.)
-            <input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+          <label>Amount
+            <span class="money-input"><span>Rs.</span><input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></span>
           </label>
-          <button type="submit" class="primary">Transfer</button>
+          <button type="submit" class="btn-primary">Transfer money</button>
         </form>
 
         <div id="result" class="result" role="status" aria-live="polite" hidden></div>
       </section>
 
       <section class="card" aria-labelledby="accTitle">
-        <h2 id="accTitle">Accounts</h2>
+        <div class="card-title">
+          <h2 id="accTitle">Your accounts</h2>
+          <p>Click a card to see its transactions</p>
+        </div>
         <div id="accountList" class="account-list"></div>
       </section>
     </div>
 
     <section class="card" aria-labelledby="histTitle">
       <div class="card-head">
-        <h2 id="histTitle">Transaction history</h2>
+        <div class="card-title">
+          <h2 id="histTitle">Transaction history</h2>
+          <p>Newest first</p>
+        </div>
         <div class="filters">
           <select id="historyFilter" aria-label="Filter by account">
             <option value="">All accounts</option>
           </select>
-          <input id="historySearch" type="search" placeholder="Search ID, e.g. TXN1001" aria-label="Search transaction by ID">
+          <span class="search">
+            <svg><use href="#i-search"/></svg>
+            <input id="historySearch" type="search" placeholder="Search ID, e.g. TXN1001" aria-label="Search transaction by ID">
+          </span>
         </div>
       </div>
       <div id="accountSummary" class="summary" hidden></div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>ID</th><th>Type</th><th>From</th><th>To</th><th class="num">Amount</th><th>Date &amp; time</th><th>Status</th></tr>
+            <tr><th>Transaction</th><th>From</th><th>To</th><th class="num">Amount</th><th>Date &amp; time</th><th>Status</th></tr>
           </thead>
           <tbody id="historyBody"></tbody>
         </table>
@@ -127,8 +182,8 @@
     </section>
 
     <footer class="foot">
-      Data is stored only in this browser. Java console version and source code:
-      <a href="https://github.com/dhruthiramesh/BankingTransaction-Management" target="_blank" rel="noopener">GitHub repository</a>.
+      Data is stored only in this browser &middot; Java console version and source code on
+      <a href="https://github.com/dhruthiramesh/BankingTransaction-Management" target="_blank" rel="noopener">GitHub</a>
     </footer>
   </main>
 
