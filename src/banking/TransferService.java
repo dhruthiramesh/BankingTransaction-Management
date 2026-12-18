@@ -63,6 +63,11 @@ public class TransferService {
             // Refund sender if receiver deposit fails
             sender.deposit(amount);
 
+            transactionHistory.addTransaction(
+                new Transaction("TRANSFER", fromAccount,
+                                toAccount, amount, "FAILED")
+            );
+
             System.out.println("Transfer failed: " + e.getMessage());
             return false;
         }
